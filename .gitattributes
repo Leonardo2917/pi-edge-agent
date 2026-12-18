@@ -1,0 +1,2 @@
+# Linux line endings for everything that runs on the Pi, even if cloned on Windows.
+* text=auto eol=lf
