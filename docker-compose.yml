@@ -1,0 +1,26 @@
+# Production setup for the Raspberry Pi.
+#   docker compose up -d --build
+services:
+  agent:
+    build: .
+    image: pi-edge-agent:local
+    restart: unless-stopped          # comes back after crashes, watchdog exits and reboots
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - agent-data:/data             # the outbox survives restarts and updates
+    ports:
+      - "8080:8080"                  # /health and /status
+    read_only: true                  # only /data is writable
+    tmpfs:
+      - /tmp
+    stop_grace_period: 30s           # time to flush the queue on shutdown
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"               # logs never fill the SD card
+        max-file: "3"
+
+volumes:
+  agent-data:
